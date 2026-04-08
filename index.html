@@ -1,0 +1,112 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>English Vocab: B2 & C1 Mastery</title>
+    <style>
+        body { font-family: 'Segoe UI', Tahoma, Geneva, Verdana, sans-serif; display: flex; justify-content: center; align-items: center; min-height: 100vh; margin: 0; background: #e9ecef; }
+        .card { background: white; padding: 25px; border-radius: 15px; text-align: center; box-shadow: 0 10px 25px rgba(0,0,0,0.1); width: 95%; max-width: 500px; }
+        .word-container { display: flex; align-items: center; justify-content: center; gap: 12px; margin-bottom: 15px; }
+        .english-word { font-size: 2rem; font-weight: 800; color: #1a3a5f; }
+        .btn-audio { background: none; border: none; font-size: 1.6rem; cursor: pointer; color: #4a90e2; padding: 0; }
+        .level-badge { display: inline-block; padding: 2px 8px; border-radius: 4px; font-size: 0.75rem; font-weight: bold; margin-bottom: 10px; background: #ddd; }
+        .japanese { font-size: 1.2rem; color: #d0021b; margin-bottom: 15px; display: none; font-weight: bold; }
+        .ex-ja { font-size: 1rem; color: #444; background: #f1f8ff; padding: 15px; border-radius: 8px; margin-bottom: 10px; display: none; text-align: left; border-left: 5px solid #d0021b; line-height: 1.5; }
+        .example { font-size: 1rem; color: #555; background: #f8f9fa; padding: 15px; border-radius: 8px; margin-bottom: 20px; display: none; text-align: left; line-height: 1.6; border-left: 5px solid #1a3a5f; cursor: pointer; }
+        button { padding: 14px; width: 100%; margin-top: 10px; cursor: pointer; border-radius: 8px; border: 1px solid #ccc; font-size: 1rem; transition: all 0.2s; }
+        button:active { transform: translateY(2px); opacity: 0.8; }
+        .btn-main { background: #1a3a5f; color: white; border: none; font-weight: bold; }
+        .btn-sub { background: #f8f9fa; color: #555; }
+        .btn-accent { background: #fffcf0; border: 1px solid #f5a623; color: #e67e22; font-weight: bold; }
+    </style>
+</head>
+<body>
+
+<div class="card">
+    <div id="level" class="level-badge">LEVEL</div>
+    <div class="word-container">
+        <div id="word" class="english-word">Loading...</div>
+        <button class="btn-audio" onclick="speakWord()">🔊</button>
+    </div>
+    
+    <div id="meaning" class="japanese">意味</div>
+    <div id="ex-ja" class="ex-ja">例文和訳</div>
+    <div id="example" class="example" onclick="speakExample()">Example (Tap to play)</div>
+    
+    <button class="btn-sub" onclick="showMeaning()">1. 単語の意味を見る</button>
+    <button class="btn-accent" onclick="showExJa()">2. 例文の和訳（課題）を見る</button>
+    <button class="btn-sub" onclick="showExample()">3. 例文（正解）を見る</button>
+    <button class="btn-main" onclick="next()">NEXT WORD</button>
+</div>
+
+<script>
+    const words = [
+        // --- B2 Level (中上級：日常〜ビジネス) ---
+        { w: "Initable", l: "B2", j: "避けられない、必然の", e: "In the modern world, change is inevitable.", ej: "現代社会において、変化は避けられないものだ。" },
+        { w: "Implementation", l: "B2", j: "実施、実行", e: "The implementation of the new policy will begin next month.", ej: "新政策の実施は来月から始まる。" },
+        { w: "Significant", l: "B2", j: "重要な、かなりの", e: "There has been a significant increase in sales this year.", ej: "今年は売上が大幅に増加した。" },
+        { w: "Convey", l: "B2", j: "伝える、運ぶ", e: "It's difficult to convey my feelings in English.", ej: "自分の気持ちを英語で伝えるのは難しい。" },
+        { w: "Perspective", l: "B2", j: "視点、見方", e: "Travel gives you a different perspective on life.", ej: "旅行は人生に対する異なる視点を与えてくれる。" },
+        
+        // --- C1 Level (上級：アカデミック・教養) ---
+        { w: "Alleviate", l: "C1", j: "（苦痛などを）軽減する、和らげる", e: "The government took measures to alleviate poverty.", ej: "政府は貧困を軽減するための措置を講じた。" },
+        { w: "Ambiguous", l: "C1", j: "曖昧な、多義的な", e: "The ending of the movie was somewhat ambiguous.", ej: "その映画の結末はいくぶん曖昧だった。" },
+        { w: "Divergence", l: "C1", j: "相違、逸脱、分岐", e: "There is a wide divergence of opinion on this matter.", ej: "この件に関しては意見の大きな食い違いがある。" },
+        { w: "Pervasive", l: "C1", j: "普及している、蔓延している", e: "The influence of social media is pervasive in our society.", ej: "ソーシャルメディアの影響は私たちの社会に蔓延している。" },
+        { w: "Pragmatic", l: "C1", j: "実用的な、現実的な", e: "We need a pragmatic approach to solve this crisis.", ej: "この危機を解決するには現実的なアプローチが必要だ。" },
+        { w: "Exacerbate", l: "C1", j: "悪化させる、怒らせる", e: "The cold weather will only exacerbate her illness.", ej: "寒い気候は彼女の病気を悪化させるだけだろう。" },
+        { w: "Resilient", l: "C1", j: "回復力のある、弾力性のある", e: "Children are often surprisingly resilient.", ej: "子供たちはしばしば驚くほど立ち直りが早い。" }
+    ];
+
+    let index = 0;
+
+    function display() {
+        const item = words[index];
+        document.getElementById('level').textContent = item.l;
+        document.getElementById('word').textContent = item.w;
+        document.getElementById('meaning').textContent = item.j;
+        document.getElementById('ex-ja').textContent = item.ej;
+        document.getElementById('example').textContent = item.e;
+        
+        // Hide all elements
+        document.getElementById('meaning').style.display = 'none';
+        document.getElementById('ex-ja').style.display = 'none';
+        document.getElementById('example').style.display = 'none';
+
+        // Set Level Badge Color
+        const badge = document.getElementById('level');
+        badge.style.background = item.l === 'C1' ? '#e74c3c' : '#3498db';
+        badge.style.color = 'white';
+    }
+
+    function speak(text) {
+        window.speechSynthesis.cancel();
+        const uttr = new SpeechSynthesisUtterance(text);
+        uttr.lang = 'en-US'; // 英語（米国）に設定
+        uttr.rate = 0.9;
+        window.speechSynthesis.speak(uttr);
+    }
+
+    function speakWord() { speak(words[index].w); }
+    function speakExample() { speak(words[index].e); }
+    
+    function showMeaning() { document.getElementById('meaning').style.display = 'block'; }
+    function showExJa() { document.getElementById('ex-ja').style.display = 'block'; }
+    function showExample() { document.getElementById('example').style.display = 'block'; }
+
+    function next() {
+        // 次の単語をランダムに選択（同じのが続かないように調整可能）
+        let nextIndex;
+        do {
+            nextIndex = Math.floor(Math.random() * words.length);
+        } while (nextIndex === index && words.length > 1);
+        
+        index = nextIndex;
+        display();
+    }
+
+    window.onload = display;
+</script>
+</body>
+</html>
